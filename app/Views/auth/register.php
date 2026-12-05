@@ -56,23 +56,27 @@ $asset = $basePath . '/public/assets';
 
         <form class="form" action="<?=  View::e($basePath) ?>/register" method="POST" autocomplete="on" id="register-form">
           <?= $csrfField; ?>
+          <div class="hp-field" aria-hidden="true">
+            <label for="website">Website</label>
+            <input id="website" name="website" type="text" tabindex="-1" autocomplete="off" value="" />
+          </div>
           <div class="form__row">
             <div class="field">
               <label for="first-name">First name</label>
-              <input id="first-name" name="first_name" type="text" autocomplete="given-name" placeholder="Maya" value="<?= View::e($oldFirstName); ?>" required />
+              <input id="first-name" name="first_name" type="text" maxlength="80" autocomplete="given-name" placeholder="Maya" value="<?= View::e($oldFirstName); ?>" required />
             </div>
             <div class="field">
               <label for="last-name">Last name</label>
-              <input id="last-name" name="last_name" type="text" autocomplete="family-name" placeholder="Chen" value="<?= View::e($oldLastName); ?>" required />
+              <input id="last-name" name="last_name" type="text" maxlength="80" autocomplete="family-name" placeholder="Chen" value="<?= View::e($oldLastName); ?>" required />
             </div>
           </div>
           <div class="field">
             <label for="email">Email</label>
-            <input id="email" name="email" type="email" autocomplete="email" placeholder="maya@example.com" value="<?= View::e($oldEmail); ?>" required />
+            <input id="email" name="email" type="email" maxlength="254" autocomplete="email" placeholder="maya@example.com" value="<?= View::e($oldEmail); ?>" required />
           </div>
           <div class="field">
             <label for="phone">Mobile (for SMS / WhatsApp)</label>
-            <input id="phone" name="phone" type="tel" autocomplete="tel" placeholder="+1 555 010 2244" value="<?= View::e($oldPhone); ?>" />
+            <input id="phone" name="phone" type="tel" maxlength="20" inputmode="tel" autocomplete="tel" placeholder="+1 555 010 2244" value="<?= View::e($oldPhone); ?>" />
             <p class="field__hint">Optional now — add later before enabling message reminders.</p>
           </div>
           <div class="field">

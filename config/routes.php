@@ -46,5 +46,12 @@ return [
         'path' => '/register',
         'handler' => [\App\Controllers\AuthController::class, 'showRegister'],
         'middleware' => ['guest'],
-    ]
+    ],
+
+    [
+        'method' => 'POST',
+        'path' => '/register',
+        'handler' => [\App\Controllers\AuthController::class, 'handleRegister'],
+        'middleware' => ['guest'],
+    ],
 ];
