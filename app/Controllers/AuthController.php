@@ -237,6 +237,7 @@ final class AuthController
         ];
 
         $passwordRaw = $_POST['password'] ?? '';
+
         if (!is_string($passwordRaw)) {
             $this->rejectRegister($wantsJson, 400, 'Invalid request.', $base, $old, true);
         }
@@ -257,6 +258,7 @@ final class AuthController
 
         // Hash even when the account already exists so the response time stays similar.
         $hash = password_hash($password, defined('PASSWORD_ARGON2ID') ? PASSWORD_ARGON2ID : PASSWORD_DEFAULT);
+
         if ($hash === false) {
             $this->rejectRegister($wantsJson, 500, 'An account could not be created. Please try again.', $base, $old, false);
         }
@@ -265,11 +267,21 @@ final class AuthController
             $auth = new AuthModel();
             $emailTaken = $auth->activeEmailExists($email);
             $phoneTaken = $phone !== null && $auth->activePhoneExists($phone);
+
             if ($emailTaken || $phoneTaken) {
                 $this->rejectRegister($wantsJson, 422, 'An account could not be created with those details.', $base, $old, true);
             }
 
-            $userId = $auth->insert($firstName, $lastName, $email, $phone, $hash, $this->clientIp());
+            $userData = [
+                'first_name' => $firstName,
+                'last_name' => $lastName,
+                'email' => $email,
+                'phone' => $phone ?? null,
+                'password' => $hash,
+                'signup_ip' => $this->clientIp() ?? null,
+            ];
+
+            $userId = $auth->insert($userData);
         } catch (RuntimeException | InvalidArgumentException) {
             $this->rejectRegister($wantsJson, 500, 'An account could not be created. Please try again.', $base, $old, false);
         }
@@ -278,21 +290,19 @@ final class AuthController
         Session::forget('register_locked_until');
         Session::regenerate();
         Csrf::rotate();
-        Session::put('user_id', $userId);
-        Session::put('user_email', $email);
 
         if ($wantsJson) {
             header('Content-Type: application/json; charset=utf-8');
             header('Cache-Control: no-store');
             echo json_encode([
                 'ok' => true,
-                'redirect' => $base . '/',
+                'redirect' => $base . '/login',
                 'csrf' => Csrf::token(),
             ], JSON_THROW_ON_ERROR);
             exit;
         }
 
-        header('Location: ' . $base . '/', true, 302);
+        header('Location: ' . $base . '/login', true, 302);
         exit;
     }
 
